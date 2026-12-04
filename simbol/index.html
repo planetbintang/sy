@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0981D1">
+<title>Katalog Simbol Universal — REIC</title>
+<link rel="stylesheet" href="./tampilan-web.css">
+<style>
+:root{color-scheme:light;--biru:#0981D1;--garis:#d7e0e8;--teks:#18212b;--redup:#607080}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:var(--teks);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--garis);padding:24px max(18px,calc((100% - 1100px)/2))}
+h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:0 0 6px}header p{margin:0;color:var(--redup)}
+main{max-width:1100px;margin:24px auto;padding:0 16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+input,select{font:inherit;padding:12px 14px;border:1px solid #c8d4df;border-radius:5px;background:#fff;color:var(--teks)}
+input{flex:1;min-width:220px}button{font:inherit;cursor:pointer;border:1px solid #c8d4df;border-radius:5px;background:#fff;padding:10px 13px;color:var(--teks)}
+button:hover,button:focus-visible{border-color:var(--biru);outline-color:var(--biru)}
+#status{color:var(--redup);font-size:.9rem;margin:8px 0 18px}
+.kategori{background:#fff;border:1px solid var(--garis);border-radius:7px;padding:16px;margin:14px 0}
+.kategori h2{font-size:1.05rem;margin:0 0 12px}
+.kisi-simbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
+.kartu-simbol{min-height:58px;border:1px solid var(--garis);border-radius:5px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.glyph{font-size:1.55rem;line-height:1.4}.kode{font-size:.62rem;color:var(--redup)}
+.kartu-simbol:hover{background:#f0f8fd;border-color:var(--biru)}
+footer{max-width:1100px;margin:28px auto;padding:0 16px 28px;color:var(--redup);font-size:.85rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Katalog Simbol Universal</h1><p>Perpustakaan simbol Unicode • Cari, jelajahi, dan salin karakter.</p></header>
+<main>
+ <div class="toolbar">
+  <input id="cari" type="search" placeholder="Cari simbol, nama, atau kode Unicode…" aria-label="Cari simbol">
+  <select id="filter" aria-label="Pilih kategori"><option value="">Semua kategori</option></select>
+  <button id="salin-semua" type="button">Salin hasil</button>
+ </div>
+ <p id="status" role="status" aria-live="polite">Memuat katalog…</p>
+ <div id="katalog" class="simbol-panel"></div>
+</main>
+<footer>REIC • UTF-8 / Unicode. Ketersediaan bentuk karakter bergantung pada font dan dukungan perangkat. Klik karakter untuk menyalinnya.</footer>
+<script>
+"use strict";
+const data = {
+ "Tanda baca":"！ ？ ， 。 、 ： ； … ⋯ ・ 〃 ″ ′ ‘ ’ “ ” „ ‟ « » ‹ › ( ) [ ] { } ⟨ ⟩ ⟪ ⟫ 【 】 〖 〗 〔 〕 ｛ ｝ ［ ］ ＜ ＞ ¡ ¿ ‼ ⁇ ⁈ ⁉ ⁎ ⁕ ※ ⁂ ‡ † ‣ • ‧ ·",
+ "Matematika":"＋ − ± ∓ × ÷ ⁄ ／ ∕ = ≠ ≈ ≃ ≅ ≡ ≤ ≥ ＜ ＞ ≪ ≫ ∞ √ ∛ ∜ ∑ ∏ ∐ ∫ ∬ ∭ ∮ ∯ ∰ ∂ ∇ ∆ ∝ ∴ ∵ ∈ ∉ ∋ ∌ ⊂ ⊃ ⊆ ⊇ ⊄ ⊅ ⊈ ⊉ ∪ ∩ ∧ ∨ ¬ ∀ ∃ ∄ ∅ ∖ ⊕ ⊗ ⊙ ⊘ ⊥ ∥ ∦ ∠ ⊢ ⊣ ⊤ ⊨",
+ "Panah dan arah":"← ↑ → ↓ ↔ ↕ ↖ ↗ ↘ ↙ ⇐ ⇑ ⇒ ⇓ ⇔ ⇕ ⇖ ⇗ ⇘ ⇙ ↚ ↛ ↜ ↝ ↞ ↟ ↠ ↡ ↢ ↣ ↤ ↥ ↦ ↧ ↩ ↪ ↫ ↬ ↭ ↮ ↯ ↰ ↱ ↲ ↳ ↴ ↵ ↶ ↷ ↺ ↻ ⟲ ⟳ ⤴ ⤵ ⇄ ⇅ ⇆ ⇇ ⇈ ⇉ ⇊ ⇋ ⇌",
+ "Geometri dan bentuk":"■ □ ▪ ▫ ▣ ▤ ▥ ▦ ▧ ▨ ▩ ▬ ▭ ▮ ▯ ▲ △ ▴ ▵ ▶ ▷ ▸ ▹ ► ▻ ▼ ▽ ▾ ▿ ◀ ◁ ◂ ◃ ◆ ◇ ◈ ◉ ◎ ● ○ ◌ ◍ ◐ ◑ ◒ ◓ ◔ ◕ ◖ ◗ ◘ ◙ ◚ ◛ ◜ ◝ ◞ ◟ ◠ ◡ ◢ ◣ ◤ ◥ ◦ ◧ ◨ ◩ ◪ ◫ ◬ ◭ ◮ ◯",
+ "Mata uang":"$ ¢ £ ¤ ¥ ֏ ؋ ৲ ৳ ฿ ៛ ₠ ₡ ₢ ₣ ₤ ₥ ₦ ₧ ₨ ₩ ₪ ₫ € ₭ ₮ ₯ ₰ ₱ ₲ ₳ ₴ ₵ ₶ ₷ ₸ ₹ ₺ ₻ ₼ ₽ ₾ ₿",
+ "Teknis":"⌁ ⌂ ⌃ ⌄ ⌅ ⌆ ⌇ ⌈ ⌉ ⌊ ⌋ ⌌ ⌍ ⌎ ⌏ ⌐ ⌑ ⌒ ⌓ ⌔ ⌕ ⌖ ⌗ ⌘ ⌙ ⌚ ⌛ ⌜ ⌝ ⌞ ⌟ ⌠ ⌡ ⌢ ⌣ ⌤ ⌥ ⌦ ⌧ ⌨ ⌫ ⌬ ⌭ ⌮ ⌯ ⌰ ⌱ ⌲ ⌳ ⌴ ⌵ ⌶ ⌷ ⌸ ⌹ ⌺ ⌻ ⌼ ⌽ ⌾ ⌿",
+ "Musik":"𝄞 𝄢 𝄡 𝄪 𝄫 𝄬 𝄭 𝄮 𝄯 𝄰 𝄱 𝄲 𝄳 𝄴 𝄵 𝄶 𝄷 𝄸 𝄹 𝄺 𝄻 𝄼 𝄽 𝄾 𝄿 𝅀 𝅁 𝅂 𝅃 𝅄 𝅅 𝅆 𝅇 𝅈 𝅉 𝅊 𝅋 𝅌 𝅍 𝅎 𝅏 𝅐 𝅑 𝅒 𝅓 𝅔 𝅕 𝅖 𝅗 𝅘 𝅙 𝅚 𝅛 𝅜 𝅝 𝅗𝅥 𝅘𝅥 𝅘𝅥𝅮 𝅘𝅥𝅯 𝅘𝅥𝅰 𝅘𝅥𝅱 𝅘𝅥𝅲 𝅥 𝅦 𝅧 𝅨 𝅩 𝅪 𝅫 𝅬",
+ "Permainan dan kartu":"♔ ♕ ♖ ♗ ♘ ♙ ♚ ♛ ♜ ♝ ♞ ♟ ♧ ♤ ♡ ♢ ♣ ♠ ♥ ♦ ♩ ♪ ♫ ♬ ♭ ♮ ♯",
+ "Tanda dan bintang":"✓ ✔ ✕ ✖ ✗ ✘ ☑ ☐ ☒ ⊗ ⊙ ⊚ ⊛ ⊜ ⊝ ⊞ ⊟ ⊠ ⊡ ★ ☆ ✦ ✧ ✩ ✪ ✫ ✬ ✭ ✮ ✯ ✰ ✱ ✲ ✳ ✴ ✵ ✶ ✷ ✸ ✹ ✺ ✻ ✼ ✽ ✾ ✿ ❀ ❁ ❂ ❃ ❄ ❅ ❆ ❇ ❈ ❉ ❊ ❋",
+ "Pecahan":"¼ ½ ¾ ⅐ ⅑ ⅒ ⅓ ⅔ ⅕ ⅖ ⅗ ⅘ ⅙ ⅚ ⅛ ⅜ ⅝ ⅞ ⅟",
+ "Zodiak dan alam":"♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ ☀ ☁ ☂ ☃ ☄ ☇ ☈ ☉ ☊ ☋ ☌ ☍ ☎ ☏ ☕ ☘ ☙ ☠ ☢ ☣ ☤ ☥ ☦ ☧ ☨ ☩ ☪ ☫ ☬ ☭ ☮ ☯ ☸ ☹ ☺ ☻",
+ "Emoji":"😀 😁 😂 🤣 😃 😄 😅 😆 😉 😊 😋 😎 😍 🥰 😘 🙂 🤗 🤔 😐 😑 😶 🙄 😏 😣 😥 😮 🤐 😯 😪 😫 🥱 😴 😌 😛 😜 😝 🤤 😒 😓 😔 😕 🙃 🤑 😲 ☹️ 🙁 😖 😞 😟 😤 😢 😭 😦 😧 😨 😩 🤯 😬 😰 😱 🥵 🥶 😳 🤪 🥳 🥺 🤠 🤡 🤥 🤫 🤭 🧐 🤓 😈 👿 💀 👻 👽 🤖 💩",
+ "Garis dan bingkai":"─ │ ┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼ ═ ║ ╔ ╗ ╚ ╝ ╠ ╣ ╦ ╩ ╬ ╒ ╕ ╘ ╛ ╞ ╡ ╤ ╧ ╪ ╓ ╖ ╙ ╜ ╟ ╢ ╥ ╨ ╫ ╭ ╮ ╯ ╰ ╱ ╲ ╳ ╴ ╵ ╶ ╷ ╸ ╹ ╺ ╻ ╼ ╽ ╾ ╿",
+ "Huruf Yunani dan Kiril":"Α Β Γ Δ Ε Ζ Η Θ Ι Κ Λ Μ Ν Ξ Ο Π Ρ Σ Τ Υ Φ Χ Ψ Ω α β γ δ ε ζ η θ ι κ λ μ ν ξ ο π ρ σ ς τ υ φ χ ψ ω А Б В Г Д Е Ё Ж З И Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я а б в г д е ё ж з и й к л м н о п р с т у ф х ц ч ш щ ъ ы ь э ю я",
+ "Superskrip dan subskrip":"⁰ ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ⁺ ⁻ ⁼ ⁽ ⁾ ⁿ ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉ ₊ ₋ ₌ ₍ ₎"
+};
+const root=document.querySelector("#katalog"), search=document.querySelector("#cari"), filter=document.querySelector("#filter"), status=document.querySelector("#status");
+const entries=Object.entries(data).map(([nama,teks])=>({nama,simbol:Array.from(teks).filter(c=>!/\s/u.test(c))}));
+for(const [nama] of entries){const o=document.createElement("option");o.value=nama;o.textContent=nama;filter.append(o)}
+function kode(g){return Array.from(g).map(c=>"U+"+c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0")).join(" ")}
+function render(){root.replaceChildren();let total=0;const q=search.value.trim().toLocaleLowerCase("id"),f=filter.value;
+ for(const group of entries){if(f&&f!==group.nama)continue;const matches=group.simbol.filter(g=>!q||g.toLocaleLowerCase("id").includes(q)||kode(g).toLowerCase().includes(q)||group.nama.toLocaleLowerCase("id").includes(q));if(!matches.length)continue;total+=matches.length;
+ const section=document.createElement("section");section.className="kategori";const h=document.createElement("h2");h.textContent=group.nama+" ("+matches.length+")";section.append(h);const grid=document.createElement("div");grid.className="kisi-simbol";
+ for(const glyph of matches){const b=document.createElement("button");b.type="button";b.className="kartu-simbol";b.title="Salin "+glyph+" — "+kode(glyph);b.setAttribute("aria-label","Salin simbol "+glyph+" "+kode(glyph));const g=document.createElement("span");g.className="glyph";g.textContent=glyph;const c=document.createElement("span");c.className="kode";c.textContent=kode(glyph);b.append(g,c);b.addEventListener("click",()=>salin(glyph,b));grid.append(b)}
+ section.append(grid);root.append(section)}
+ status.textContent=total+" karakter ditampilkan dari "+entries.reduce((n,g)=>n+g.simbol.length,0)+" entri katalog.";
+}
+async function salin(value,button){try{await navigator.clipboard.writeText(value);status.textContent="Tersalin: "+value+" ("+kode(value)+")"}catch{const t=document.createElement("textarea");t.value=value;document.body.append(t);t.select();const ok=document.execCommand("copy");t.remove();status.textContent=ok?"Tersalin: "+value:"Penyalinan tidak tersedia pada peramban ini."}}
+search.addEventListener("input",render);filter.addEventListener("change",render);
+document.querySelector("#salin-semua").addEventListener("click",async()=>{const values=entries.filter(g=>!filter.value||g.nama===filter.value).flatMap(g=>g.simbol.filter(s=>!search.value||s.includes(search.value))).join(" ");await salin(values);});
+render();
+</script>
+</body></html>
