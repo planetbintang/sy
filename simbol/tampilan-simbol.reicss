@@ -1,0 +1,6 @@
+/* Lapisan gaya untuk katalog simbol REIC */
+:root{--simbol-ukuran:1.35rem;--simbol-jarak:.45rem;--simbol-biru:#0981D1;--simbol-latar:#fff;--simbol-teks:#18212b}
+.kisi-simbol{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.2rem,1fr));gap:var(--simbol-jarak)}
+.kartu-simbol{display:grid;place-items:center;min-height:3.2rem;border:1px solid #d7e0e8;border-radius:4px;background:var(--simbol-latar);color:var(--simbol-teks);font-size:var(--simbol-ukuran)}
+.kartu-simbol:focus-visible,.kartu-simbol:hover{outline:2px solid var(--simbol-biru);outline-offset:1px}
+.teks-simbol{font-family:system-ui,sans-serif;overflow-wrap:anywhere}
