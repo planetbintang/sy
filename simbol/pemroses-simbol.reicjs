@@ -1,0 +1,7 @@
+// Pemroses katalog simbol REIC
+export const normalisasi = (teks) => String(teks ?? "").normalize("NFC");
+export const pecahSimbol = (teks) => Array.from(normalisasi(teks)).filter((karakter) => !/\s/u.test(karakter));
+export const cariSimbol = (daftar, kata) => daftar.filter((item) => (item.nama + " " + item.kategori + " " + item.glyph).toLocaleLowerCase("id").includes(String(kata).toLocaleLowerCase("id")));
+export const salinNilaiSimbol = async (glyph) => { if (!globalThis.navigator?.clipboard) throw new Error("Akses papan klip tidak tersedia"); await globalThis.navigator.clipboard.writeText(glyph); return glyph; };
+export const kodeTitik = (glyph) => Array.from(glyph).map((c) => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0"));
+export const validasiGlyph = (glyph) => typeof glyph === "string" && Array.from(glyph).length > 0;
