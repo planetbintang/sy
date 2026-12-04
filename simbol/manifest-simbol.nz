@@ -1,0 +1,8 @@
+NAMA=Katalog Simbol Universal
+VERSI=1.0
+PENGODEAN=UTF-8
+STANDAR=Unicode
+EKSTENSI=11
+FILE=katalog-simbol.reic,tampilan-simbol.reicss,pemroses-simbol.reicjs,basis-data-simbol.reicdb,kelompok-simbol.aeea,lapisan-kiri-atas.ae,lapisan-kanan-bawah.ea,indeks-lapisan.ieje,manifest-simbol.nz,tampilan-web.css,interaksi-web.js
+FITUR=kategori,pencarian,kode-titik-unicode,salin-glyph,lapisan
+BATASAN=Glyph bergantung font dan dukungan perangkat; katalog bukan seluruh code point Unicode.
