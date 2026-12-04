@@ -1,0 +1,7 @@
+/* Tampilan web katalog simbol */
+.simbol-panel{font-family:system-ui,sans-serif;color:#18212b;background:#fff}
+.simbol-kategori{margin:1rem 0;padding:1rem;border:1px solid #d7e0e8;border-radius:4px}
+.simbol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}
+.simbol-item{padding:10px 4px;text-align:center;font-size:1.5rem;background:#fff;border:1px solid #d7e0e8;border-radius:3px;cursor:pointer}
+.simbol-item:hover{border-color:#0981D1;background:#f2f8fc}
+.simbol-item:focus-visible{outline:2px solid #0981D1}
